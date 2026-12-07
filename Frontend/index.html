@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TSLA Next-Day Return & Price Predictor</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --panel: #111827;
+      --panel-inner: #0d1320;
+      --border: #1f2d42;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #e31937;
+      --accent-hover: #c8142f;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .status-pill.online {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .status-pill.online .status-dot {
+      background: var(--green);
+    }
+
+    .endpoint-box {
+      margin-bottom: 18px;
+    }
+
+    .endpoint-box label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .endpoint-box input {
+      width: 100%;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    button {
+      padding: 13px 16px;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+      border: none;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--panel-inner);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: #334155;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .error-box.visible {
+      display: block;
+    }
+
+    .result-card {
+      display: none;
+      margin-top: 22px;
+      padding: 18px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .result-card.visible {
+      display: block;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .result-top span.label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .signal-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .signal-badge.up {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .signal-badge.down {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .price-display {
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .metric-item small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .metric-item strong {
+      font-size: 0.96rem;
+      margin-top: 2px;
+      display: inline-block;
+    }
+
+    .up-text { color: var(--green); }
+    .down-text { color: var(--red); }
+
+    @media (max-width: 480px) {
+      .grid, .metrics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title-group">
+        <h1>TSLA Stock Predictor</h1>
+        <p>Next-Day Return & Close Forecast</p>
+      </div>
+      <div id="apiStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Checking API...</span>
+      </div>
+    </div>
+
+    <div class="endpoint-box">
+      <label for="apiUrl">FastAPI Endpoint URL</label>
+      <input id="apiUrl" type="text" value="http://127.0.0.1:8000/predicter" />
+    </div>
+
+    <form id="predictForm">
+      <div class="grid">
+        <div class="field">
+          <label for="Open">Open ($)</label>
+          <input id="Open" type="number" step="any" value="250.00" required />
+        </div>
+        <div class="field">
+          <label for="High">High ($)</label>
+          <input id="High" type="number" step="any" value="256.40" required />
+        </div>
+        <div class="field">
+          <label for="Low">Low ($)</label>
+          <input id="Low" type="number" step="any" value="248.10" required />
+        </div>
+        <div class="field">
+          <label for="Close">Close ($)</label>
+          <input id="Close" type="number" step="any" value="254.20" required />
+        </div>
+        <div class="field">
+          <label for="Volume">Volume</label>
+          <input id="Volume" type="number" step="any" value="84500000" required />
+        </div>
+        <div class="field">
+          <label for="modelType">Model</label>
+          <select id="modelType">
+            <option value="xgboost" selected>XGBoost (13-Feature)</option>
+            <option value="lightgbm">LightGBM (13-Feature)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="submitBtn" type="submit" class="btn-primary">Predict Next Close</button>
+        <button id="resetBtn" type="button" class="btn-secondary">Reset</button>
+      </div>
+    </form>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div id="resultCard" class="result-card">
+      <div class="result-top">
+        <span class="label">Predicted Next Close (<span id="usedModelLabel">XGBOOST</span>)</span>
+        <span id="signalBadge" class="signal-badge up">BULLISH</span>
+      </div>
+
+      <div id="predPrice" class="price-display">$0.00</div>
+
+      <div class="metrics-row">
+        <div class="metric-item">
+          <small>Predicted Return</small>
+          <strong id="predReturn">0.0000%</strong>
+        </div>
+        <div class="metric-item">
+          <small>Dollar Change vs. Close</small>
+          <strong id="dollarChange">$0.00</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("predictForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const apiUrlInput = document.getElementById("apiUrl");
+    const apiStatus = document.getElementById("apiStatus");
+    const statusText = document.getElementById("statusText");
+    const errorBox = document.getElementById("errorBox");
+    const resultCard = document.getElementById("resultCard");
+
+    // Check FastAPI health on page load
+    async function checkApiHealth() {
+      try {
+        const baseUrl = new URL(apiUrlInput.value.trim()).origin;
+        const res = await fetch(`${baseUrl}/`);
+        if (res.ok) {
+          apiStatus.classList.add("online");
+          statusText.textContent = "API Online";
+        } else {
+          throw new Error("Offline");
+        }
+      } catch {
+        apiStatus.classList.remove("online");
+        statusText.textContent = "API Offline";
+      }
+    }
+
+    checkApiHealth();
+    apiUrlInput.addEventListener("change", checkApiHealth);
+
+    resetBtn.addEventListener("click", () => {
+      document.getElementById("Open").value = "250.00";
+      document.getElementById("High").value = "256.40";
+      document.getElementById("Low").value = "248.10";
+      document.getElementById("Close").value = "254.20";
+      document.getElementById("Volume").value = "84500000";
+      document.getElementById("modelType").value = "xgboost";
+      resultCard.classList.remove("visible");
+      errorBox.classList.remove("visible");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove("visible");
+      resultCard.classList.remove("visible");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Running Model...";
+
+      const endpoint = apiUrlInput.value.trim();
+      const closeInput = parseFloat(document.getElementById("Close").value);
+
+      const payload = {
+        Open: parseFloat(document.getElementById("Open").value),
+        High: parseFloat(document.getElementById("High").value),
+        Low: parseFloat(document.getElementById("Low").value),
+        Close: closeInput,
+        Volume: parseFloat(document.getElementById("Volume").value),
+        model_type: document.getElementById("modelType").value
+      };
+
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(`HTTP ${response.status}: ${errText}`);
+        }
+
+        const data = await response.json();
+        const predictedClose = Number(data["Close Price"]);
+        const predictedReturn = Number(data["Predicted Return (%)"]);
+        const diff = predictedClose - closeInput;
+        const isUp = diff >= 0;
+        const sign = isUp ? "+" : "";
+
+        document.getElementById("usedModelLabel").textContent = String(data["Model"]).toUpperCase();
+        document.getElementById("predPrice").textContent = `$${predictedClose.toFixed(2)}`;
+
+        const returnEl = document.getElementById("predReturn");
+        returnEl.textContent = `${sign}${predictedReturn.toFixed(4)}%`;
+        returnEl.className = isUp ? "up-text" : "down-text";
+
+        const changeEl = document.getElementById("dollarChange");
+        changeEl.textContent = `${sign}$${diff.toFixed(2)}`;
+        changeEl.className = isUp ? "up-text" : "down-text";
+
+        const badge = document.getElementById("signalBadge");
+        badge.textContent = isUp ? "BULLISH" : "BEARISH";
+        badge.className = `signal-badge ${isUp ? "up" : "down"}`;
+
+        apiStatus.classList.add("online");
+        statusText.textContent = "API Online";
+        resultCard.classList.add("visible");
+      } catch (err) {
+        errorBox.textContent = `Prediction failed: ${err.message}. Verify FastAPI is running on ${endpoint} with CORS enabled.`;
+        errorBox.classList.add("visible");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Predict Next Close";
+      }
+    });
+  </script>
+</body>
+</html>

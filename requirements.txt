@@ -1,5 +1,12 @@
-streamlit
-pandas
+fastapi
+uvicorn
+pydantic
 numpy
+pandas
 scikit-learn
-matplotlib
+xgboost
+lightgbm
+joblib
+mlflow
+yfinance
+ipykernel

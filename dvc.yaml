@@ -1,0 +1,35 @@
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+      - src/data_ingestion.py
+    outs:
+      - data/training
+
+  
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+      - data/training
+      - src/data_preprocessing.py
+    outs:
+      - data/testing
+
+  model_building:
+    cmd: python src/model_building.py
+    deps:
+      - data/testing
+      - src/model.py
+    outs:
+      - Lgb_model.pkl
+      - Xgb_model.pkl
+
+
+  
+  model_evaluation:
+    cmd: python src/model_evaluation.py
+    deps:
+        - model.pkl
+        - src/Model_Evaluation.py
+    metrics:
+        - metrics.json

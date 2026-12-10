@@ -1,0 +1,73 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python src/data_ingestion.py
+    deps:
+    - path: src/data_ingestion.py
+      hash: md5
+      md5: ad70435cd1e3aea46f4af8f847a577a4
+      size: 422
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 50197d4b317aee510af9f9d85859a57a.dir
+      size: 118105
+      nfiles: 1
+  data_preprocessing:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 50197d4b317aee510af9f9d85859a57a.dir
+      size: 118105
+      nfiles: 1
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 2efa75f42b64a0d8f1798d6d425ed760
+      size: 2554
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 84aec7159f892402f62afdae241066d8.dir
+      size: 471890
+      nfiles: 4
+  model_training:
+    cmd: python src/model.py
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 84aec7159f892402f62afdae241066d8.dir
+      size: 471890
+      nfiles: 4
+    - path: src/model.py
+      hash: md5
+      md5: 8727558c82f31374118406faa5ffcb7e
+      size: 1020
+    outs:
+    - path: Models
+      hash: md5
+      md5: d8f6b73d9e9e2d28145ad98a7287d1c1.dir
+      size: 197745
+      nfiles: 2
+  model_evaluation:
+    cmd: python src/Model_evaluation.py
+    deps:
+    - path: Models
+      hash: md5
+      md5: d8f6b73d9e9e2d28145ad98a7287d1c1.dir
+      size: 197745
+      nfiles: 2
+    - path: data/processed
+      hash: md5
+      md5: 84aec7159f892402f62afdae241066d8.dir
+      size: 471890
+      nfiles: 4
+    - path: src/Model_evaluation.py
+      hash: md5
+      md5: 87f571531b210d15bd5aef0f02794504
+      size: 1522
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 150261138fb028acef1d05f513be14f4
+      size: 296

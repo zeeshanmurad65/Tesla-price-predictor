@@ -4,32 +4,31 @@ stages:
     deps:
       - src/data_ingestion.py
     outs:
-      - data/training
+      - data/raw
 
-  
   data_preprocessing:
     cmd: python src/data_preprocessing.py
     deps:
-      - data/training
       - src/data_preprocessing.py
+      - data/raw
     outs:
-      - data/testing
+      - data/processed
+          
 
-  model_building:
-    cmd: python src/model_building.py
+  model_training:
+    cmd: python src/model.py
     deps:
-      - data/testing
       - src/model.py
+      - data/processed
     outs:
-      - Lgb_model.pkl
-      - Xgb_model.pkl
+      - Models
 
-
-  
   model_evaluation:
-    cmd: python src/model_evaluation.py
+    cmd: python src/Model_evaluation.py
     deps:
-        - model.pkl
-        - src/Model_Evaluation.py
+      - src/Model_evaluation.py
+      - Models
+      - data/processed
     metrics:
-        - metrics.json
+      - reports/metrics.json:
+          persist: true

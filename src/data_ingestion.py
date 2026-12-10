@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 
 
-dataset=pd.read_csv('tesla.csv')
+dataset=pd.read_csv(r'Z:\Datasets\Tesla\data\tesla.csv')
 print(dataset.head(2))
 
 print(dataset.shape)
@@ -13,5 +13,5 @@ dataset['Prediction'] = dataset['Close'].shift(-1)
 dataset=dataset.dropna()
 dataset.drop(['Adj Close'], axis=1, inplace=True)
 
-dataset.to_csv(r"Z:\Datasets\Tesla\data\Filter_data\clean.csv")
+dataset.to_csv(r"Z:\Datasets\Tesla\data\raw\clean.csv")
 

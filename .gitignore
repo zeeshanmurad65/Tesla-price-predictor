@@ -1,33 +1,5 @@
-# Virtual environments
-venv/
-.tesla/
 tesla/
-env/
-
-# Python cache & build files
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-dist/
-*.egg-info/
-
-# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-
-# MLflow local tracking & artifacts
-mlruns/
-mlartifacts/
-mlflow.db
-
-# Environment variables & secrets (AWS keys, API keys)
 .env
-*.pem
-
-# IDE & OS files
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+data/
+Models/

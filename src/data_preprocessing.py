@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
-
-dataset = pd.read_csv(r"Z:\Datasets\Tesla\data\Filter_data\Clean.csv")
+import  yfinance as yf
+dataset = pd.read_csv(r"Z:\Datasets\Tesla\data\raw\Clean.csv")
 # Handle date column whether it's named 'Day' or 'Date'
 date_col = "Day" if "Day" in dataset.columns else "Date"
 dataset[date_col] = pd.to_datetime(dataset[date_col])
@@ -69,7 +69,10 @@ split = int(len(dataset) * 0.8)
 X_train, X_test = dataset[features][:split], dataset[features][split:]
 y_train, y_test = dataset["target"][:split], dataset["target"][split:]
 
-X_train.to_csv(r"Z:\Datasets\Tesla\data\training\X_train.csv")
-y_test.to_csv(r"Z:\Datasets\Tesla\data\testing\y_test.csv")
-y_train.to_csv(r"Z:\Datasets\Tesla\data\training\y_train.csv")
-X_test.to_csv(r"Z:\Datasets\Tesla\data\testing\y_test.csv")
+import os
+
+os.makedirs("data/processed", exist_ok=True)
+X_train.to_csv("data/processed/X_train.csv")
+X_test.to_csv("data/processed/X_test.csv")
+y_train.to_csv("data/processed/y_train.csv")
+y_test.to_csv("data/processed/y_test.csv")

@@ -20,11 +20,7 @@
       --red-bg: rgba(239, 68, 68, 0.12);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
@@ -56,17 +52,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .title-group h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .title-group p {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
+    .title-group h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-group p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
 
     .status-pill {
       display: inline-flex;
@@ -81,12 +68,7 @@
       border: 1px solid var(--border);
     }
 
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #64748b;
-    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
 
     .status-pill.online {
       background: var(--green-bg);
@@ -94,13 +76,9 @@
       border-color: rgba(16, 185, 129, 0.3);
     }
 
-    .status-pill.online .status-dot {
-      background: var(--green);
-    }
+    .status-pill.online .status-dot { background: var(--green); }
 
-    .endpoint-box {
-      margin-bottom: 18px;
-    }
+    .endpoint-box { margin-bottom: 18px; }
 
     .endpoint-box label {
       display: block;
@@ -120,15 +98,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .field.full {
-      grid-column: 1 / -1;
-    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
     .field label {
       display: block;
@@ -152,15 +122,9 @@
     }
 
     .field input:focus,
-    .field select:focus {
-      border-color: var(--accent);
-    }
+    .field select:focus { border-color: var(--accent); }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 22px;
-    }
+    .btn-row { display: flex; gap: 10px; margin-top: 22px; }
 
     button {
       padding: 13px 16px;
@@ -172,20 +136,9 @@
       border: none;
     }
 
-    .btn-primary {
-      flex: 1;
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    .btn-primary { flex: 1; background: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-secondary {
       background: var(--panel-inner);
@@ -193,10 +146,7 @@
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover {
-      color: var(--text);
-      border-color: #334155;
-    }
+    .btn-secondary:hover { color: var(--text); border-color: #334155; }
 
     .error-box {
       display: none;
@@ -210,9 +160,7 @@
       line-height: 1.45;
     }
 
-    .error-box.visible {
-      display: block;
-    }
+    .error-box.visible { display: block; }
 
     .result-card {
       display: none;
@@ -223,9 +171,7 @@
       border-radius: 12px;
     }
 
-    .result-card.visible {
-      display: block;
-    }
+    .result-card.visible { display: block; }
 
     .result-top {
       display: flex;
@@ -249,21 +195,10 @@
       letter-spacing: 0.04em;
     }
 
-    .signal-badge.up {
-      background: var(--green-bg);
-      color: var(--green);
-    }
+    .signal-badge.up { background: var(--green-bg); color: var(--green); }
+    .signal-badge.down { background: var(--red-bg); color: var(--red); }
 
-    .signal-badge.down {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .price-display {
-      font-size: 2.15rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-    }
+    .price-display { font-size: 2.15rem; font-weight: 700; letter-spacing: -0.03em; }
 
     .metrics-row {
       display: grid;
@@ -274,25 +209,14 @@
       border-top: 1px solid var(--border);
     }
 
-    .metric-item small {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .metric-item strong {
-      font-size: 0.96rem;
-      margin-top: 2px;
-      display: inline-block;
-    }
+    .metric-item small { display: block; font-size: 0.75rem; color: var(--muted); }
+    .metric-item strong { font-size: 0.96rem; margin-top: 2px; display: inline-block; }
 
     .up-text { color: var(--green); }
     .down-text { color: var(--red); }
 
     @media (max-width: 480px) {
-      .grid, .metrics-row {
-        grid-template-columns: 1fr;
-      }
+      .grid, .metrics-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -337,10 +261,14 @@
           <input id="Volume" type="number" step="any" value="84500000" required />
         </div>
         <div class="field">
+          <label for="Date">Date</label>
+          <input id="Date" type="date" required />
+        </div>
+        <div class="field">
           <label for="modelType">Model</label>
           <select id="modelType">
-            <option value="xgboost" selected>XGBoost (13-Feature)</option>
-            <option value="lightgbm">LightGBM (13-Feature)</option>
+            <option value="xgboost" selected>XGBoost (11-Feature)</option>
+            <option value="lightgbm">LightGBM (11-Feature)</option>
           </select>
         </div>
       </div>
@@ -384,7 +312,9 @@
     const errorBox = document.getElementById("errorBox");
     const resultCard = document.getElementById("resultCard");
 
-    // Check FastAPI health on page load
+    const today = () => new Date().toISOString().split("T")[0];
+    document.getElementById("Date").value = today();
+
     async function checkApiHealth() {
       try {
         const baseUrl = new URL(apiUrlInput.value.trim()).origin;
@@ -410,6 +340,7 @@
       document.getElementById("Low").value = "248.10";
       document.getElementById("Close").value = "254.20";
       document.getElementById("Volume").value = "84500000";
+      document.getElementById("Date").value = today();
       document.getElementById("modelType").value = "xgboost";
       resultCard.classList.remove("visible");
       errorBox.classList.remove("visible");
@@ -431,6 +362,7 @@
         Low: parseFloat(document.getElementById("Low").value),
         Close: closeInput,
         Volume: parseFloat(document.getElementById("Volume").value),
+        Date: document.getElementById("Date").value,
         model_type: document.getElementById("modelType").value
       };
 

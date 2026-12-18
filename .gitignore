@@ -1,5 +1,21 @@
+# Virtual environment
 tesla/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter
 .ipynb_checkpoints/
+
+# Secrets & AWS keys
 .env
+*.pem
+*.key
+
+# Local data (tracked by DVC or kept off GitHub)
 data/
-Models/
+
+# OS & editor files
+.DS_Store
+Thumbs.db

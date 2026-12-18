@@ -1,0 +1,9 @@
+tesla/
+.dvc/
+.git/
+.ipynb_checkpoints/
+data/
+src/
+reports/
+__pycache__/
+*.pyc

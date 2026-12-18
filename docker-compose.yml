@@ -1,12 +1,15 @@
 services:
   backend:
+    container_name: tesla-backend
     build:
       context: .
       dockerfile: Backend/Dockerfile
     ports:
       - "8000:8000"
+    restart: unless-stopped
 
   frontend:
+    container_name: tesla-frontend
     build:
       context: ./Frontend
       dockerfile: Dockerfile
@@ -14,3 +17,4 @@ services:
       - "8080:80"
     depends_on:
       - backend
+    restart: unless-stopped

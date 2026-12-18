@@ -235,7 +235,7 @@
 
     <div class="endpoint-box">
       <label for="apiUrl">FastAPI Endpoint URL</label>
-      <input id="apiUrl" type="text" value="http://127.0.0.1:8000/predicter" />
+      <input id="apiUrl" type="text" value="/api/predicter" />
     </div>
 
     <form id="predictForm">
@@ -317,8 +317,13 @@
 
     async function checkApiHealth() {
       try {
-        const baseUrl = new URL(apiUrlInput.value.trim()).origin;
-        const res = await fetch(`${baseUrl}/`);
+        const rawUrl = apiUrlInput.value.trim();
+        const parsed = new URL(rawUrl, window.location.origin);
+        const healthUrl = parsed.pathname.startsWith("/api/")
+          ? `${parsed.origin}/api/`
+          : `${parsed.origin}/`;
+
+        const res = await fetch(healthUrl);
         if (res.ok) {
           apiStatus.classList.add("online");
           statusText.textContent = "API Online";
